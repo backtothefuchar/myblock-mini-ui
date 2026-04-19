@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { DocumentItem } from '../models/document.models';
+import { AddDocumentRequest } from '../models/add-document.models';
 
 @Injectable({
   providedIn: 'root',
@@ -12,5 +13,9 @@ export class DocumentService {
 
   getDocumentsByClientId(clientId: number): Observable<DocumentItem[]> {
     return this.http.get<DocumentItem[]>(`${this.apiUrl}/client/${clientId}`);
+  }
+
+  addDocument(request: AddDocumentRequest): Observable<DocumentItem> {
+    return this.http.post<DocumentItem>(this.apiUrl, request);
   }
 }

@@ -37,3 +37,114 @@
   color: #c62828;
   margin-bottom: 16px;
 }
+
+.message-form {
+  margin-bottom: 24px;
+}
+
+.message-form label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.message-form textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font: inherit;
+  margin-bottom: 12px;
+  resize: vertical;
+}
+
+.message-form button {
+  padding: 10px 16px;
+  background: #2f6fed;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.message-form button:disabled {
+  background: #9fb7ef;
+  cursor: not-allowed;
+}
+
+.workflow-form {
+  margin-top: 20px;
+}
+
+.workflow-form label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.workflow-form input[type='text'] {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font: inherit;
+  margin-bottom: 16px;
+}
+
+.checkbox-row {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+
+.workflow-form button {
+  padding: 10px 16px;
+  background: #2f6fed;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.workflow-form button:disabled {
+  background: #9fb7ef;
+  cursor: not-allowed;
+}
+
+.document-form {
+  margin-bottom: 24px;
+}
+
+.document-form label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.document-form input[type='text'] {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font: inherit;
+  margin-bottom: 16px;
+}
+
+.document-form button {
+  padding: 10px 16px;
+  background: #2f6fed;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.document-form button:disabled {
+  background: #9fb7ef;
+  cursor: not-allowed;
+}

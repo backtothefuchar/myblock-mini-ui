@@ -14,17 +14,90 @@
 
     <section class="card" *ngIf="workflow">
       <h2>Workflow Status</h2>
-      <p><strong>Status:</strong> {{ workflow.status }}</p>
+
+      <p><strong>Current Status:</strong> {{ workflow.status }}</p>
       <ul>
         <li>W-2 Received: {{ workflow.w2Received ? 'Yes' : 'No' }}</li>
         <li>ID Verified: {{ workflow.idVerified ? 'Yes' : 'No' }}</li>
         <li>Return Reviewed: {{ workflow.returnReviewed ? 'Yes' : 'No' }}</li>
         <li>Ready to File: {{ workflow.readyToFile ? 'Yes' : 'No' }}</li>
       </ul>
+
+      <form class="workflow-form" (ngSubmit)="onUpdateWorkflow()">
+        <label for="workflowStatus">Status</label>
+        <input
+          id="workflowStatus"
+          name="workflowStatus"
+          type="text"
+          [(ngModel)]="workflowStatus"
+          placeholder="Enter workflow status"
+        />
+
+        <label class="checkbox-row">
+          <input type="checkbox" [(ngModel)]="workflowW2Received" name="workflowW2Received" />
+          W-2 Received
+        </label>
+
+        <label class="checkbox-row">
+          <input type="checkbox" [(ngModel)]="workflowIdVerified" name="workflowIdVerified" />
+          ID Verified
+        </label>
+
+        <label class="checkbox-row">
+          <input type="checkbox" [(ngModel)]="workflowReturnReviewed" name="workflowReturnReviewed" />
+          Return Reviewed
+        </label>
+
+        <label class="checkbox-row">
+          <input type="checkbox" [(ngModel)]="workflowReadyToFile" name="workflowReadyToFile" />
+          Ready to File
+        </label>
+
+        <button type="submit" [disabled]="workflowSubmitting || !workflowStatus.trim()">
+          {{ workflowSubmitting ? 'Updating...' : 'Update Workflow' }}
+        </button>
+      </form>
     </section>
 
     <section class="card">
       <h2>Documents</h2>
+
+      <form class="document-form" (ngSubmit)="onAddDocument()">
+        <label for="newDocumentFileName">File Name</label>
+        <input
+          id="newDocumentFileName"
+          name="newDocumentFileName"
+          type="text"
+          [(ngModel)]="newDocumentFileName"
+          placeholder="Enter file name"
+        />
+
+        <label for="newDocumentType">Document Type</label>
+        <input
+          id="newDocumentType"
+          name="newDocumentType"
+          type="text"
+          [(ngModel)]="newDocumentType"
+          placeholder="Enter document type"
+        />
+
+        <label for="newDocumentStatus">Status</label>
+        <input
+          id="newDocumentStatus"
+          name="newDocumentStatus"
+          type="text"
+          [(ngModel)]="newDocumentStatus"
+          placeholder="Enter status"
+        />
+
+        <button
+          type="submit"
+          [disabled]="documentSubmitting || !newDocumentFileName.trim() || !newDocumentType.trim()"
+        >
+          {{ documentSubmitting ? 'Adding...' : 'Add Document' }}
+        </button>
+      </form>
+
       <div *ngIf="documents.length > 0; else noDocuments">
         <div class="list-item" *ngFor="let doc of documents">
           <p><strong>{{ doc.fileName }}</strong></p>
@@ -40,6 +113,22 @@
 
     <section class="card">
       <h2>Messages</h2>
+
+      <form class="message-form" (ngSubmit)="onSendMessage()">
+        <label for="newMessage">Send a message</label>
+        <textarea
+          id="newMessage"
+          name="newMessage"
+          [(ngModel)]="newMessageContent"
+          rows="4"
+          placeholder="Type your message here..."
+        ></textarea>
+
+        <button type="submit" [disabled]="messageSubmitting || !newMessageContent.trim()">
+          {{ messageSubmitting ? 'Sending...' : 'Send Message' }}
+        </button>
+      </form>
+
       <div *ngIf="messages.length > 0; else noMessages">
         <div class="list-item" *ngFor="let message of messages">
           <p><strong>{{ message.senderRole }}</strong></p>

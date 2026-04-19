@@ -1,13 +1,12 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { forkJoin } from 'rxjs';
-
+import { FormsModule } from '@angular/forms';
 import { Client } from '../../../core/models/client.models';
 import { DocumentItem } from '../../../core/models/document.models';
 import { MessageItem } from '../../../core/models/message.models';
 import { Workflow } from '../../../core/models/workflow.models';
 import { LoginResponse } from '../../../core/models/auth.models';
-
+import { AddDocumentRequest } from '../../../core/models/add-document.models';
 import { ClientService } from '../../../core/services/client.service';
 import { DocumentService } from '../../../core/services/document.service';
 import { MessageService } from '../../../core/services/message.service';
@@ -16,7 +15,7 @@ import { WorkflowService } from '../../../core/services/workflow.service';
 @Component({
   selector: 'app-client-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './client-dashboard.component.html',
   styleUrl: './client-dashboard.component.css',
 })
@@ -28,6 +27,10 @@ export class ClientDashboardComponent implements OnInit {
   messages: MessageItem[] = [];
   errorMessage = '';
   loading = true;
+
+  newDocumentFileName = '';
+  newDocumentType = '';
+  documentSubmitting = false;
 
   constructor(
     private clientService: ClientService,
@@ -58,7 +61,6 @@ export class ClientDashboardComponent implements OnInit {
         const matchedClient = clients.find(
           (c) => c.userId === this.currentUser?.userId
         );
-
         console.log('matchedClient:', matchedClient);
 
         if (!matchedClient) {
@@ -69,37 +71,114 @@ export class ClientDashboardComponent implements OnInit {
         }
 
         this.client = matchedClient;
-
-        forkJoin({
-          workflow: this.workflowService.getWorkflowByClientId(matchedClient.id),
-          documents: this.documentService.getDocumentsByClientId(matchedClient.id),
-          messages: this.messageService.getMessagesByClientId(matchedClient.id),
-        }).subscribe({
-          next: ({ workflow, documents, messages }) => {
-            console.log('workflow response:', workflow);
-            console.log('documents response:', documents);
-            console.log('messages response:', messages);
-
-            this.workflow = workflow;
-            this.documents = documents;
-            this.messages = messages;
-            this.loading = false;
-
-            this.cdr.detectChanges();
-          },
-          error: (err) => {
-            console.error('Failed to load dashboard data:', err);
-            this.errorMessage = 'Failed to load dashboard data.';
-            this.loading = false;
-            this.cdr.detectChanges();
-          },
-        });
+        this.loadClientData(matchedClient.id);
       },
       error: (err) => {
         console.error('Failed to load client record:', err);
         this.errorMessage = 'Failed to load client record.';
         this.loading = false;
         this.cdr.detectChanges();
+      },
+    });
+  }
+
+  private loadClientData(clientId: number): void {
+    this.loadWorkflow(clientId);
+    this.loadDocuments(clientId);
+    this.loadMessages(clientId);
+  }
+
+  private loadWorkflow(clientId: number): void {
+    this.workflowService.getWorkflowByClientId(clientId).subscribe({
+      next: (workflow) => {
+        console.log('workflow response:', workflow);
+        this.workflow = workflow;
+        this.checkIfFinishedLoading();
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Failed to load workflow:', err);
+        this.errorMessage = 'Failed to load workflow.';
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  private loadDocuments(clientId: number): void {
+    this.documentService.getDocumentsByClientId(clientId).subscribe({
+      next: (documents) => {
+        console.log('documents response:', documents);
+        this.documents = documents;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Failed to load documents:', err);
+        this.errorMessage = 'Failed to load documents.';
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  private loadMessages(clientId: number): void {
+    this.messageService.getMessagesByClientId(clientId).subscribe({
+      next: (messages) => {
+        console.log('messages response:', messages);
+        this.messages = messages;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Failed to load messages:', err);
+        this.errorMessage = 'Failed to load messages.';
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  private checkIfFinishedLoading(): void {
+    if (this.client && this.workflow) {
+      this.loading = false;
+      this.cdr.detectChanges();
+    }
+  }
+
+  onSubmitDocument(): void {
+    if (!this.client || !this.newDocumentFileName.trim() || !this.newDocumentType.trim()) {
+      return;
+    }
+
+    const request: AddDocumentRequest = {
+      clientId: this.client.id,
+      fileName: this.newDocumentFileName.trim(),
+      documentType: this.newDocumentType.trim(),
+      status: 'Pending Review',
+    };
+
+    this.documentSubmitting = true;
+    this.errorMessage = '';
+    this.cdr.detectChanges();
+
+    this.documentService.addDocument(request).subscribe({
+      next: () => {
+        this.newDocumentFileName = '';
+        this.newDocumentType = '';
+        this.loadDocuments(this.client!.id);
+        this.documentSubmitting = false;
+
+        setTimeout(() => {
+          this.cdr.detectChanges();
+        });
+      },
+      error: (err) => {
+        console.error('Failed to submit document:', err);
+        this.errorMessage = 'Failed to submit document.';
+        this.documentSubmitting = false;
+
+        setTimeout(() => {
+          this.cdr.detectChanges();
+        });
       },
     });
   }
