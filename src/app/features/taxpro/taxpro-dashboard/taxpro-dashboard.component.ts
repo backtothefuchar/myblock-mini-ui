@@ -1,12 +1,13 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Client } from '../../../core/models/client.models';
 import { ClientService } from '../../../core/services/client.service';
 
 @Component({
   selector: 'app-taxpro-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './taxpro-dashboard.component.html',
   styleUrl: './taxpro-dashboard.component.css',
 })

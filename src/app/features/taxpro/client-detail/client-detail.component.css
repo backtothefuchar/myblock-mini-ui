@@ -1,0 +1,39 @@
+.page {
+  padding: 32px;
+  background: #f7f8fa;
+  min-height: 100vh;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 20px;
+  text-decoration: none;
+  color: #2f6fed;
+  font-weight: 600;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.card {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+.list-item {
+  border-top: 1px solid #eee;
+  padding: 12px 0;
+}
+
+.list-item:first-child {
+  border-top: none;
+}
+
+.error-message {
+  color: #c62828;
+  margin-bottom: 16px;
+}
