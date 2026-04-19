@@ -1,4 +1,20 @@
 <div class="page">
   <h1>Tax Pro Dashboard</h1>
-  <p>You are logged in as a tax professional.</p>
+  <p>Assigned clients</p>
+
+  <p *ngIf="loading">Loading clients...</p>
+  <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+  <div class="client-list" *ngIf="clients.length > 0; else noClients">
+    <div class="client-card" *ngFor="let client of clients">
+      <h3>{{ client.fullName }}</h3>
+      <p>Email: {{ client.email }}</p>
+      <p>Client ID: {{ client.id }}</p>
+      <p>User ID: {{ client.userId }}</p>
+    </div>
+  </div>
+
+  <ng-template #noClients>
+    <p>No clients found.</p>
+  </ng-template>
 </div>

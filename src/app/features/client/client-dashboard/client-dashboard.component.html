@@ -1,4 +1,52 @@
 <div class="page">
   <h1>Client Dashboard</h1>
-  <p>You are logged in as a client.</p>
+
+  <p *ngIf="loading">Loading dashboard...</p>
+  <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+  <section class="card" *ngIf="client">
+    <h2>Welcome, {{ client.fullName }}</h2>
+    <p>Email: {{ client.email }}</p>
+    <p>Client ID: {{ client.id }}</p>
+  </section>
+
+  <section class="card" *ngIf="workflow">
+    <h2>Tax Workflow Status</h2>
+    <p><strong>Status:</strong> {{ workflow.status }}</p>
+    <ul>
+      <li>W-2 Received: {{ workflow.w2Received ? 'Yes' : 'No' }}</li>
+      <li>ID Verified: {{ workflow.idVerified ? 'Yes' : 'No' }}</li>
+      <li>Return Reviewed: {{ workflow.returnReviewed ? 'Yes' : 'No' }}</li>
+      <li>Ready to File: {{ workflow.readyToFile ? 'Yes' : 'No' }}</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Submitted Documents</h2>
+    <div *ngIf="documents.length > 0; else noDocuments">
+      <div class="list-item" *ngFor="let doc of documents">
+        <p><strong>{{ doc.fileName }}</strong></p>
+        <p>Type: {{ doc.documentType }}</p>
+        <p>Status: {{ doc.status }}</p>
+        <p>Uploaded: {{ doc.uploadedAt }}</p>
+      </div>
+    </div>
+    <ng-template #noDocuments>
+      <p>No documents available.</p>
+    </ng-template>
+  </section>
+
+  <section class="card">
+    <h2>Messages</h2>
+    <div *ngIf="messages.length > 0; else noMessages">
+      <div class="list-item" *ngFor="let message of messages">
+        <p><strong>{{ message.senderRole }}</strong></p>
+        <p>{{ message.content }}</p>
+        <p>Sent: {{ message.sentAt }}</p>
+      </div>
+    </div>
+    <ng-template #noMessages>
+      <p>No messages available.</p>
+    </ng-template>
+  </section>
 </div>

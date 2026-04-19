@@ -1,3 +1,21 @@
 .page {
   padding: 32px;
 }
+
+.client-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.client-card {
+  padding: 16px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.error-message {
+  color: #c62828;
+  margin-top: 16px;
+}
