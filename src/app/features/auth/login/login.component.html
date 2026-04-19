@@ -1,0 +1,38 @@
+<div class="login-page">
+  <div class="login-card">
+    <h1>Mini MyBlock Portal</h1>
+    <p class="subtitle">Mock sign-in for interview demo</p>
+
+    <form (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          [(ngModel)]="email"
+          name="email"
+          placeholder="Enter email"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="role">Role</label>
+        <select id="role" [(ngModel)]="role" name="role" required>
+          <option value="Client">Client</option>
+          <option value="TaxPro">TaxPro</option>
+        </select>
+      </div>
+
+      <button type="submit">Sign In</button>
+    </form>
+
+    <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+    <div class="demo-hints">
+      <p><strong>Demo logins:</strong></p>
+      <p>Client: client1@demo.com</p>
+      <p>Tax Pro: taxpro1@demo.com</p>
+    </div>
+  </div>
+</div>
