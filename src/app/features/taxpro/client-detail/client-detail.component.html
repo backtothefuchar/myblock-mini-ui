@@ -1,144 +1,240 @@
-<div class="page">
-  <a routerLink="/taxpro-dashboard" class="back-link">← Back to Tax Pro Dashboard</a>
-
-  <p *ngIf="loading">Loading client details...</p>
-  <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
-
-  <div *ngIf="!loading && client">
-    <section class="card">
-      <h1>{{ client.fullName }}</h1>
-      <p><strong>Email:</strong> {{ client.email }}</p>
-      <p><strong>Client ID:</strong> {{ client.id }}</p>
-      <p><strong>User ID:</strong> {{ client.userId }}</p>
-    </section>
-
-    <section class="card" *ngIf="workflow">
-      <h2>Workflow Status</h2>
-
-      <p><strong>Current Status:</strong> {{ workflow.status }}</p>
-      <ul>
-        <li>W-2 Received: {{ workflow.w2Received ? 'Yes' : 'No' }}</li>
-        <li>ID Verified: {{ workflow.idVerified ? 'Yes' : 'No' }}</li>
-        <li>Return Reviewed: {{ workflow.returnReviewed ? 'Yes' : 'No' }}</li>
-        <li>Ready to File: {{ workflow.readyToFile ? 'Yes' : 'No' }}</li>
-      </ul>
-
-      <form class="workflow-form" (ngSubmit)="onUpdateWorkflow()">
-        <label for="workflowStatus">Status</label>
-        <input
-          id="workflowStatus"
-          name="workflowStatus"
-          type="text"
-          [(ngModel)]="workflowStatus"
-          placeholder="Enter workflow status"
-        />
-
-        <label class="checkbox-row">
-          <input type="checkbox" [(ngModel)]="workflowW2Received" name="workflowW2Received" />
-          W-2 Received
-        </label>
-
-        <label class="checkbox-row">
-          <input type="checkbox" [(ngModel)]="workflowIdVerified" name="workflowIdVerified" />
-          ID Verified
-        </label>
-
-        <label class="checkbox-row">
-          <input type="checkbox" [(ngModel)]="workflowReturnReviewed" name="workflowReturnReviewed" />
-          Return Reviewed
-        </label>
-
-        <label class="checkbox-row">
-          <input type="checkbox" [(ngModel)]="workflowReadyToFile" name="workflowReadyToFile" />
-          Ready to File
-        </label>
-
-        <button type="submit" [disabled]="workflowSubmitting || !workflowStatus.trim()">
-          {{ workflowSubmitting ? 'Updating...' : 'Update Workflow' }}
-        </button>
-      </form>
-    </section>
-
-    <section class="card">
-      <h2>Documents</h2>
-
-      <form class="document-form" (ngSubmit)="onAddDocument()">
-        <label for="newDocumentFileName">File Name</label>
-        <input
-          id="newDocumentFileName"
-          name="newDocumentFileName"
-          type="text"
-          [(ngModel)]="newDocumentFileName"
-          placeholder="Enter file name"
-        />
-
-        <label for="newDocumentType">Document Type</label>
-        <input
-          id="newDocumentType"
-          name="newDocumentType"
-          type="text"
-          [(ngModel)]="newDocumentType"
-          placeholder="Enter document type"
-        />
-
-        <label for="newDocumentStatus">Status</label>
-        <input
-          id="newDocumentStatus"
-          name="newDocumentStatus"
-          type="text"
-          [(ngModel)]="newDocumentStatus"
-          placeholder="Enter status"
-        />
-
-        <button
-          type="submit"
-          [disabled]="documentSubmitting || !newDocumentFileName.trim() || !newDocumentType.trim()"
-        >
-          {{ documentSubmitting ? 'Adding...' : 'Add Document' }}
-        </button>
-      </form>
-
-      <div *ngIf="documents.length > 0; else noDocuments">
-        <div class="list-item" *ngFor="let doc of documents">
-          <p><strong>{{ doc.fileName }}</strong></p>
-          <p>Type: {{ doc.documentType }}</p>
-          <p>Status: {{ doc.status }}</p>
-          <p>Uploaded: {{ doc.uploadedAt }}</p>
-        </div>
+<div class="page-shell">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-block">
+        <span class="eyebrow inverse">Tax pro workspace</span>
+        <strong>Mini MyBlock Portal</strong>
       </div>
-      <ng-template #noDocuments>
-        <p>No documents available.</p>
-      </ng-template>
-    </section>
+      <a routerLink="/taxpro-dashboard" class="secondary-link" style="color: white; text-decoration: none;">
+        ← Back to dashboard
+      </a>
+    </div>
+  </header>
 
-    <section class="card">
-      <h2>Messages</h2>
+  <main class="page-container">
+    <p class="loading-text" *ngIf="loading">Loading client details...</p>
+    <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
 
-      <form class="message-form" (ngSubmit)="onSendMessage()">
-        <label for="newMessage">Send a message</label>
-        <textarea
-          id="newMessage"
-          name="newMessage"
-          [(ngModel)]="newMessageContent"
-          rows="4"
-          placeholder="Type your message here..."
-        ></textarea>
+    <div *ngIf="!loading && client">
+      <section class="hero-card">
+        <span class="eyebrow">Client detail</span>
+        <h1 class="hero-title">{{ client.fullName }}</h1>
+        <p class="hero-subtitle">
+          Manage workflow, documents, and communication from a single client-centered view.
+        </p>
+      </section>
 
-        <button type="submit" [disabled]="messageSubmitting || !newMessageContent.trim()">
-          {{ messageSubmitting ? 'Sending...' : 'Send Message' }}
-        </button>
-      </form>
+      <div class="section-grid two-col">
+        <section class="card">
+          <div class="card-title-row">
+            <div>
+              <h2 class="card-title">Client Overview</h2>
+              <p class="card-subtitle">Profile and record identifiers.</p>
+            </div>
+          </div>
 
-      <div *ngIf="messages.length > 0; else noMessages">
-        <div class="list-item" *ngFor="let message of messages">
-          <p><strong>{{ message.senderRole }}</strong></p>
-          <p>{{ message.content }}</p>
-          <p>Sent: {{ message.sentAt }}</p>
-        </div>
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="info-label">Email</div>
+              <div class="info-value">{{ client.email }}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Client ID</div>
+              <div class="info-value">{{ client.id }}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">User ID</div>
+              <div class="info-value">{{ client.userId }}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Record view</div>
+              <div class="info-value">Tax pro access</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" *ngIf="workflow">
+          <div class="card-title-row">
+            <div>
+              <h2 class="card-title">Workflow Status</h2>
+              <p class="card-subtitle">Progress snapshot and editable checklist.</p>
+            </div>
+            <div class="status-pill">
+              <span class="status-dot"></span>
+              {{ workflow.status }}
+            </div>
+          </div>
+
+          <ul class="workflow-list">
+            <li>
+              <span>W-2 Received</span>
+              <span [class]="workflow.w2Received ? 'badge-yes' : 'badge-no'">
+                {{ workflow.w2Received ? 'Yes' : 'No' }}
+              </span>
+            </li>
+            <li>
+              <span>ID Verified</span>
+              <span [class]="workflow.idVerified ? 'badge-yes' : 'badge-no'">
+                {{ workflow.idVerified ? 'Yes' : 'No' }}
+              </span>
+            </li>
+            <li>
+              <span>Return Reviewed</span>
+              <span [class]="workflow.returnReviewed ? 'badge-yes' : 'badge-no'">
+                {{ workflow.returnReviewed ? 'Yes' : 'No' }}
+              </span>
+            </li>
+            <li>
+              <span>Ready to File</span>
+              <span [class]="workflow.readyToFile ? 'badge-yes' : 'badge-no'">
+                {{ workflow.readyToFile ? 'Yes' : 'No' }}
+              </span>
+            </li>
+          </ul>
+
+          <form class="form-grid form-section" (ngSubmit)="onUpdateWorkflow()">
+            <div>
+              <label class="form-label" for="workflowStatus">Status</label>
+              <input
+                id="workflowStatus"
+                name="workflowStatus"
+                type="text"
+                [(ngModel)]="workflowStatus"
+                placeholder="Enter workflow status"
+              />
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" [(ngModel)]="workflowW2Received" name="workflowW2Received" />
+              W-2 Received
+            </label>
+
+            <label class="checkbox-row">
+              <input type="checkbox" [(ngModel)]="workflowIdVerified" name="workflowIdVerified" />
+              ID Verified
+            </label>
+
+            <label class="checkbox-row">
+              <input type="checkbox" [(ngModel)]="workflowReturnReviewed" name="workflowReturnReviewed" />
+              Return Reviewed
+            </label>
+
+            <label class="checkbox-row">
+              <input type="checkbox" [(ngModel)]="workflowReadyToFile" name="workflowReadyToFile" />
+              Ready to File
+            </label>
+
+            <button class="primary-button" type="submit" [disabled]="workflowSubmitting || !workflowStatus.trim()">
+              {{ workflowSubmitting ? 'Updating...' : 'Update Workflow' }}
+            </button>
+          </form>
+        </section>
       </div>
-      <ng-template #noMessages>
-        <p>No messages available.</p>
-      </ng-template>
-    </section>
-  </div>
+
+      <div class="section-grid two-col">
+        <section class="card">
+          <div class="card-title-row">
+            <div>
+              <h2 class="card-title">Documents</h2>
+              <p class="card-subtitle">Add document metadata and review submitted items.</p>
+            </div>
+          </div>
+
+          <form class="form-grid form-section" (ngSubmit)="onAddDocument()">
+            <div>
+              <label class="form-label" for="newDocumentFileName">File Name</label>
+              <input
+                id="newDocumentFileName"
+                name="newDocumentFileName"
+                type="text"
+                [(ngModel)]="newDocumentFileName"
+                placeholder="Enter file name"
+              />
+            </div>
+
+            <div>
+              <label class="form-label" for="newDocumentType">Document Type</label>
+              <input
+                id="newDocumentType"
+                name="newDocumentType"
+                type="text"
+                [(ngModel)]="newDocumentType"
+                placeholder="Enter document type"
+              />
+            </div>
+
+            <div>
+              <label class="form-label" for="newDocumentStatus">Status</label>
+              <input
+                id="newDocumentStatus"
+                name="newDocumentStatus"
+                type="text"
+                [(ngModel)]="newDocumentStatus"
+                placeholder="Enter status"
+              />
+            </div>
+
+            <button
+              class="primary-button"
+              type="submit"
+              [disabled]="documentSubmitting || !newDocumentFileName.trim() || !newDocumentType.trim()"
+            >
+              {{ documentSubmitting ? 'Adding...' : 'Add Document' }}
+            </button>
+          </form>
+
+          <div class="list-stack form-section" *ngIf="documents.length > 0; else noDocuments">
+            <div class="list-item" *ngFor="let doc of documents">
+              <div class="item-title">{{ doc.fileName }}</div>
+              <div class="item-meta">Type: {{ doc.documentType }}</div>
+              <div class="item-meta">Status: {{ doc.status }}</div>
+              <div class="item-meta">Uploaded: {{ doc.uploadedAt }}</div>
+            </div>
+          </div>
+
+          <ng-template #noDocuments>
+            <p class="empty-state">No documents available.</p>
+          </ng-template>
+        </section>
+
+        <section class="card">
+          <div class="card-title-row">
+            <div>
+              <h2 class="card-title">Messages</h2>
+              <p class="card-subtitle">Send and review client communication.</p>
+            </div>
+          </div>
+
+          <form class="form-grid form-section" (ngSubmit)="onSendMessage()">
+            <div>
+              <label class="form-label" for="newMessage">Send a message</label>
+              <textarea
+                id="newMessage"
+                name="newMessage"
+                [(ngModel)]="newMessageContent"
+                rows="5"
+                placeholder="Type your message here..."
+              ></textarea>
+            </div>
+
+            <button class="primary-button" type="submit" [disabled]="messageSubmitting || !newMessageContent.trim()">
+              {{ messageSubmitting ? 'Sending...' : 'Send Message' }}
+            </button>
+          </form>
+
+          <div class="list-stack form-section" *ngIf="messages.length > 0; else noMessages">
+            <div class="list-item" *ngFor="let message of messages">
+              <div class="item-title">{{ message.senderRole }}</div>
+              <div class="item-meta">{{ message.content }}</div>
+              <div class="item-meta">Sent: {{ message.sentAt }}</div>
+            </div>
+          </div>
+
+          <ng-template #noMessages>
+            <p class="empty-state">No messages available.</p>
+          </ng-template>
+        </section>
+      </div>
+    </div>
+  </main>
 </div>

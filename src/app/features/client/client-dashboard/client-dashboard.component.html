@@ -1,52 +1,186 @@
-<div class="page">
-  <h1>Client Dashboard</h1>
-
-  <p *ngIf="loading">Loading dashboard...</p>
-  <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
-
-  <section class="card" *ngIf="client">
-    <h2>Welcome, {{ client.fullName }}</h2>
-    <p>Email: {{ client.email }}</p>
-    <p>Client ID: {{ client.id }}</p>
-  </section>
-
-  <section class="card" *ngIf="workflow">
-    <h2>Tax Workflow Status</h2>
-    <p><strong>Status:</strong> {{ workflow.status }}</p>
-    <ul>
-      <li>W-2 Received: {{ workflow.w2Received ? 'Yes' : 'No' }}</li>
-      <li>ID Verified: {{ workflow.idVerified ? 'Yes' : 'No' }}</li>
-      <li>Return Reviewed: {{ workflow.returnReviewed ? 'Yes' : 'No' }}</li>
-      <li>Ready to File: {{ workflow.readyToFile ? 'Yes' : 'No' }}</li>
-    </ul>
-  </section>
-
-  <section class="card">
-    <h2>Submitted Documents</h2>
-    <div *ngIf="documents.length > 0; else noDocuments">
-      <div class="list-item" *ngFor="let doc of documents">
-        <p><strong>{{ doc.fileName }}</strong></p>
-        <p>Type: {{ doc.documentType }}</p>
-        <p>Status: {{ doc.status }}</p>
-        <p>Uploaded: {{ doc.uploadedAt }}</p>
+<div class="page-shell">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-block">
+        <span class="eyebrow inverse">Client portal</span>
+        <strong>Mini MyBlock Portal</strong>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        Active dashboard
       </div>
     </div>
-    <ng-template #noDocuments>
-      <p>No documents available.</p>
-    </ng-template>
-  </section>
+  </header>
 
-  <section class="card">
-    <h2>Messages</h2>
-    <div *ngIf="messages.length > 0; else noMessages">
-      <div class="list-item" *ngFor="let message of messages">
-        <p><strong>{{ message.senderRole }}</strong></p>
-        <p>{{ message.content }}</p>
-        <p>Sent: {{ message.sentAt }}</p>
-      </div>
+  <main class="page-container">
+    <section class="hero-card">
+      <h1 class="hero-title">Client Dashboard</h1>
+      <p class="hero-subtitle">
+        A simplified view of tax workflow progress, submitted documents, and recent messages.
+      </p>
+    </section>
+
+    <p class="loading-text" *ngIf="loading">Loading dashboard...</p>
+    <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+    <div class="section-grid two-col" *ngIf="!loading && client">
+      <section class="card">
+        <div class="card-title-row">
+          <div>
+            <h2 class="card-title">Account Overview</h2>
+            <p class="card-subtitle">Core profile details for the logged-in client.</p>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">Full name</div>
+            <div class="info-value">{{ client.fullName }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Email</div>
+            <div class="info-value">{{ client.email }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Client ID</div>
+            <div class="info-value">{{ client.id }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Portal status</div>
+            <div class="info-value">Signed in</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" *ngIf="workflow">
+        <div class="card-title-row">
+          <div>
+            <h2 class="card-title">Workflow Status</h2>
+            <p class="card-subtitle">Current tax preparation progress and checklist.</p>
+          </div>
+          <div class="status-pill">
+            <span class="status-dot"></span>
+            {{ workflow.status }}
+          </div>
+        </div>
+
+        <ul class="workflow-list">
+          <li>
+            <span>W-2 Received</span>
+            <span [class]="workflow.w2Received ? 'badge-yes' : 'badge-no'">
+              {{ workflow.w2Received ? 'Yes' : 'No' }}
+            </span>
+          </li>
+          <li>
+            <span>ID Verified</span>
+            <span [class]="workflow.idVerified ? 'badge-yes' : 'badge-no'">
+              {{ workflow.idVerified ? 'Yes' : 'No' }}
+            </span>
+          </li>
+          <li>
+            <span>Return Reviewed</span>
+            <span [class]="workflow.returnReviewed ? 'badge-yes' : 'badge-no'">
+              {{ workflow.returnReviewed ? 'Yes' : 'No' }}
+            </span>
+          </li>
+          <li>
+            <span>Ready to File</span>
+            <span [class]="workflow.readyToFile ? 'badge-yes' : 'badge-no'">
+              {{ workflow.readyToFile ? 'Yes' : 'No' }}
+            </span>
+          </li>
+        </ul>
+      </section>
     </div>
-    <ng-template #noMessages>
-      <p>No messages available.</p>
-    </ng-template>
-  </section>
+
+    <div class="section-grid two-col">
+      <section class="card">
+        <div class="card-title-row">
+          <div>
+            <h2 class="card-title">Submit Document</h2>
+            <p class="card-subtitle">
+              Add document metadata for review. This demo captures submission details, not file binaries.
+            </p>
+          </div>
+        </div>
+
+        <form class="form-grid form-section" (ngSubmit)="onSubmitDocument()">
+          <div>
+            <label class="form-label" for="newDocumentFileName">File Name</label>
+            <input
+              id="newDocumentFileName"
+              name="newDocumentFileName"
+              type="text"
+              [(ngModel)]="newDocumentFileName"
+              placeholder="Enter file name"
+            />
+          </div>
+
+          <div>
+            <label class="form-label" for="newDocumentType">Document Type</label>
+            <input
+              id="newDocumentType"
+              name="newDocumentType"
+              type="text"
+              [(ngModel)]="newDocumentType"
+              placeholder="Enter document type"
+            />
+          </div>
+
+          <button
+            class="primary-button"
+            type="submit"
+            [disabled]="documentSubmitting || !newDocumentFileName.trim() || !newDocumentType.trim()"
+          >
+            {{ documentSubmitting ? 'Submitting...' : 'Submit Document' }}
+          </button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-title-row">
+          <div>
+            <h2 class="card-title">Submitted Documents</h2>
+            <p class="card-subtitle">Files currently attached to the client record.</p>
+          </div>
+        </div>
+
+        <div class="list-stack" *ngIf="documents.length > 0; else noDocuments">
+          <div class="list-item" *ngFor="let doc of documents">
+            <div class="item-title">{{ doc.fileName }}</div>
+            <div class="item-meta">Type: {{ doc.documentType }}</div>
+            <div class="item-meta">Status: {{ doc.status }}</div>
+            <div class="item-meta">Uploaded: {{ doc.uploadedAt }}</div>
+          </div>
+        </div>
+
+        <ng-template #noDocuments>
+          <p class="empty-state">No documents available.</p>
+        </ng-template>
+      </section>
+    </div>
+
+    <div class="section-grid">
+      <section class="card">
+        <div class="card-title-row">
+          <div>
+            <h2 class="card-title">Messages</h2>
+            <p class="card-subtitle">Recent portal communication for this client.</p>
+          </div>
+        </div>
+
+        <div class="list-stack" *ngIf="messages.length > 0; else noMessages">
+          <div class="list-item" *ngFor="let message of messages">
+            <div class="item-title">{{ message.senderRole }}</div>
+            <div class="item-meta">{{ message.content }}</div>
+            <div class="item-meta">Sent: {{ message.sentAt }}</div>
+          </div>
+        </div>
+
+        <ng-template #noMessages>
+          <p class="empty-state">No messages available.</p>
+        </ng-template>
+      </section>
+    </div>
+  </main>
 </div>

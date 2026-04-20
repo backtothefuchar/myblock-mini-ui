@@ -1,38 +1,58 @@
-<div class="login-page">
-  <div class="login-card">
-    <h1>Mini MyBlock Portal</h1>
-    <p class="subtitle">Mock sign-in for interview demo</p>
+<div class="login-layout">
+  <section class="login-panel">
+    <div class="login-card">
+      <span class="eyebrow">Interview demo</span>
+      <h1 class="login-title">Mini MyBlock Portal</h1>
+      <p class="login-subtitle">
+        A polished internal-portal style demo built with Angular and ASP.NET Core.
+      </p>
 
-    <form (ngSubmit)="onSubmit()">
-      <div class="form-group">
-        <label for="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          [(ngModel)]="email"
-          name="email"
-          placeholder="Enter email"
-          required
-        />
+      <form class="form-grid" (ngSubmit)="onSubmit()">
+        <div>
+          <label class="form-label" for="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            [(ngModel)]="email"
+            name="email"
+            placeholder="Enter email"
+            required
+          />
+        </div>
+
+        <div>
+          <label class="form-label" for="role">Role</label>
+          <select id="role" [(ngModel)]="role" name="role" required>
+            <option value="Client">Client</option>
+            <option value="TaxPro">Tax Pro</option>
+          </select>
+        </div>
+
+        <button class="primary-button" type="submit">Sign In</button>
+      </form>
+
+      <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+      <div class="demo-hints">
+        <p><strong>Demo logins</strong></p>
+        <p>Client: client1@demo.com</p>
+        <p>Tax Pro: taxpro1@demo.com</p>
       </div>
-
-      <div class="form-group">
-        <label for="role">Role</label>
-        <select id="role" [(ngModel)]="role" name="role" required>
-          <option value="Client">Client</option>
-          <option value="TaxPro">TaxPro</option>
-        </select>
-      </div>
-
-      <button type="submit">Sign In</button>
-    </form>
-
-    <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
-
-    <div class="demo-hints">
-      <p><strong>Demo logins:</strong></p>
-      <p>Client: client1@demo.com</p>
-      <p>Tax Pro: taxpro1@demo.com</p>
     </div>
-  </div>
+  </section>
+
+  <aside class="login-showcase">
+    <div class="showcase-kicker">Full-stack interview project</div>
+    <h2 class="showcase-title">Clean My Block-inspired portal UX with role-based workflows</h2>
+    <p class="showcase-copy">
+      This demo recreates the feel of an employee/client tax document portal with focused dashboards,
+      structured workflows, documents, and messaging.
+    </p>
+
+    <div class="showcase-points">
+      <div class="showcase-point">Angular standalone components and routing</div>
+      <div class="showcase-point">ASP.NET Core REST API with layered architecture</div>
+      <div class="showcase-point">Role-aware dashboards for client and tax pro flows</div>
+    </div>
+  </aside>
 </div>

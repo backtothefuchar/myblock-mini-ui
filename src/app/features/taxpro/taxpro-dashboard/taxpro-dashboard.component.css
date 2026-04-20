@@ -1,33 +1,3 @@
-.page {
-  padding: 32px;
-}
-
-.client-list {
-  display: grid;
-  gap: 16px;
-  margin-top: 24px;
-}
-
-.client-card {
-  padding: 16px;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  background: #fff;
-}
-
-.view-link {
-  display: inline-block;
-  margin-top: 12px;
-  color: #2f6fed;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.view-link:hover {
-  text-decoration: underline;
-}
-
-.error-message {
-  color: #c62828;
-  margin-top: 16px;
+:host {
+  display: block;
 }
